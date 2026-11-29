@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Track Complaints')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: studentSidebar('complaints')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Complaint Tracking')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <div class="sm-card p-4 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <h4 class="fw-bold mb-1"><i class="bi bi-clipboard-check text-brand me-2"></i>My Complaints</h4>
+                    <p class="text-muted small mb-0">Track live status updates and admin responses.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <form method="get" class="d-flex gap-2">
+                        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                            <option value="">All Statuses</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}" th:selected="${s == selectedStatus}"></option>
+                        </select>
+                    </form>
+                    <a th:href="@{/student/complaints/new}" class="btn btn-brand btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i> New Complaint
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-4" th:if="${!#lists.isEmpty(complaints)}">
+                <div class="col-md-6" th:each="c : ${complaints}">
+                    <div class="sm-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <span class="badge bg-brand-soft rounded-pill px-3" th:text="${c.category.displayName}">Category</span>
+                                <span th:class="'badge bg-' + ${c.status.badgeClass} + ' rounded-pill px-3'" th:text="${c.status.displayName}">Pending</span>
+                            </div>
+                            <h5 class="fw-bold mb-1" th:text="${c.title}">Title</h5>
+                            <p class="text-secondary small mb-3" th:text="${c.description}">Description</p>
+
+                            <div th:if="${c.imagePath != null}" class="mb-3">
+                                <a th:href="@{${c.imagePath}}" target="_blank" class="small fw-semibold text-brand text-decoration-none">
+                                    <i class="bi bi-image me-1"></i>View Attached Evidence
+                                </a>
+                            </div>
+
+                            <div th:if="${c.adminResponse != null and !c.adminResponse.isBlank()}" class="p-3 rounded-3 bg-brand-soft border-start border-4 border-success mb-3">
+                                <div class="fw-bold small text-brand mb-1"><i class="bi bi-reply-fill me-1"></i>Admin Response</div>
+                                <div class="small text-dark" th:text="${c.adminResponse}">Response</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between small text-muted pt-3 border-top">
+                            <span>Ticket #<strong th:text="${c.id}">1</strong></span>
+                            <span>Date: <span th:text="${c.complaintDate}">2026-11-29</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(complaints)}">
+                <i class="bi bi-emoji-smile"></i>
+                <h5 class="fw-bold mt-3">No Complaints Found</h5>
+                <p class="text-muted small mb-3">You haven't filed any complaints matching this filter.</p>
+                <a th:href="@{/student/complaints/new}" class="btn btn-brand btn-sm">Submit a Complaint</a>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="content">
+    <div class="sm-card p-4 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+        <div>
+            <span class="badge bg-brand-soft rounded-pill px-2 py-1 mb-1">Andhra University Engineering Hostels, Visakhapatnam (W.E.F. 10.09.2025)</span>
+            <h4 class="fw-bold mb-1"><i class="bi bi-calendar-week text-brand me-2"></i>Monday &ndash; Sunday Weekly Menu</h4>
+            <p class="text-muted small mb-0">White rice available on all days for Lunch &amp; Supper. Sweet served on every National Festival Day.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-light border btn-sm" data-bs-toggle="modal" data-bs-target="#auCircularModal">
+                <i class="bi bi-file-earmark-image me-1"></i> Official Circular
+            </button>
+            <a th:href="@{/menu/weekly(weekDate=${prevWeek})}" class="btn btn-outline-brand btn-sm"><i class="bi bi-chevron-left"></i> Prev Week</a>
+            <a th:href="@{/menu/weekly}" class="btn btn-brand btn-sm">This Week</a>
+            <a th:href="@{/menu/weekly(weekDate=${nextWeek})}" class="btn btn-outline-brand btn-sm">Next Week <i class="bi bi-chevron-right"></i></a>
+        </div>
+    </div>
+
+    <!-- Day Selector Pills -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+        <a th:each="entry : ${weekMenus.entrySet()}"
+           th:href="@{/menu/weekly(weekDate=${currentRef}, selectedDay=${entry.key})}"
+           th:classappend="${entry.key.equals(activeDay)} ? 'btn-brand' : 'btn-light border'"
+           class="btn rounded-pill px-3 py-2 d-flex align-items-center gap-2">
+            <span class="fw-bold" th:text="${#temporals.format(entry.key, 'EEE')}">Mon</span>
+            <span class="small opacity-75" th:text="${#temporals.format(entry.key, 'dd MMM')}">01 Dec</span>
+            <span th:if="${entry.key.equals(today)}" class="badge bg-warning text-dark rounded-pill">Today</span>
+        </a>
+    </div>
+
+    <!-- Selected Day Cards -->
+    <div class="mb-5">
+        <h5 class="fw-bold mb-3">
+            <span th:text="${#temporals.format(activeDay, 'EEEE, dd MMMM yyyy')}">Monday</span>
+            <span th:if="${activeDay.equals(today)}" class="badge bg-brand ms-2">Today's Highlight</span>
+        </h5>
+        <div class="row g-4">
+            <div class="col-md-4" th:each="mt : ${mealTypes}">
+                <div th:replace="~{fragments/cards :: mealCard(${mt}, ${weekMenus.get(activeDay).get(mt)}, ${mt.defaultTiming})}"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Full Weekly Comparison Table -->
+    <div class="sm-card overflow-hidden">
+        <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
+            <h6 class="fw-bold mb-0"><i class="bi bi-table text-brand me-2"></i>Full Week Overview</h6>
+            <span class="small text-muted">Today's row is highlighted in green</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table sm-table mb-0">
+                <thead>
+                    <tr>
+                        <th style="min-width:140px;">Day</th>
+                        <th>Tiffin (Breakfast)</th>
+                        <th>Lunch</th>
+                        <th>Supper (Dinner)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="entry : ${weekMenus.entrySet()}"
+                        th:classappend="${entry.key.equals(today)} ? 'table-success bg-opacity-25'">
+                        <td>
+                            <div class="fw-bold" th:text="${#temporals.format(entry.key, 'EEEE')}">Monday</div>
+                            <small class="text-muted" th:text="${#temporals.format(entry.key, 'dd MMM yyyy')}"></small>
+                            <span th:if="${entry.key.equals(today)}" class="badge bg-brand d-block mt-1" style="width:fit-content;">Today</span>
+                        </td>
+                        <td th:each="mt : ${mealTypes}">
+                            <div th:if="${entry.value.get(mt) != null}">
+                                <div class="small fw-medium" th:text="${entry.value.get(mt).foodItems}">Items</div>
+                                <span th:if="${entry.value.get(mt).specialMenu}" class="badge bg-warning text-dark mt-1">
+                                    <i class="bi bi-stars me-1"></i>Special
+                                </span>
+                            </div>
+                            <span th:if="${entry.value.get(mt) == null}" class="text-muted small">&mdash;</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Official AU Hostel Menu Circular Modal -->
+    <div class="modal fade" id="auCircularModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Andhra University Engineering Hostels &mdash; Official Menu (W.E.F. 10.09.2025)</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center pt-0">
+                    <img th:src="@{/images/au-menu-notice.jpg}" alt="Official A.U. Engineering Hostels Menu" class="img-fluid rounded-3 border">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

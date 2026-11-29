@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Meal Attendance')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: studentSidebar('attendance')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Meal Attendance')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <div class="sm-card p-4 mb-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <h4 class="fw-bold mb-1"><i class="bi bi-calendar-check text-brand me-2"></i>Mark Meal Attendance</h4>
+                    <p class="text-muted small mb-0">Confirm before the cutoff deadline so kitchen staff prepare accurate portions.</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a th:href="@{/student/attendance(date=${today})}"
+                       th:classappend="${selectedDate.equals(today)} ? 'btn-brand' : 'btn-outline-brand'"
+                       class="btn btn-sm">Today</a>
+                    <a th:href="@{/student/attendance(date=${tomorrow})}"
+                       th:classappend="${selectedDate.equals(tomorrow)} ? 'btn-brand' : 'btn-outline-brand'"
+                       class="btn btn-sm">Tomorrow</a>
+                    <form method="get" class="d-flex gap-1">
+                        <input type="date" name="date" th:value="${selectedDate}" class="form-control form-control-sm" onchange="this.form.submit()">
+                    </form>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-md-4" th:each="mt : ${mealTypes}">
+                    <div class="sm-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="kpi-icon bg-brand-soft"><i th:class="'bi ' + ${mt.iconClass}"></i></span>
+                                <span th:if="${attendanceMap.get(mt) == true}" class="badge bg-success rounded-pill px-3">Attending</span>
+                                <span th:if="${attendanceMap.get(mt) == false}" class="badge bg-secondary rounded-pill px-3">Skipping</span>
+                                <span th:if="${attendanceMap.get(mt) == null}" class="badge bg-warning text-dark rounded-pill px-3">Pending</span>
+                            </div>
+                            <h5 class="fw-bold mb-1" th:text="${mt.displayName}">Meal</h5>
+                            <div class="small text-muted mb-1"><i class="bi bi-clock me-1"></i>Serving: <span th:text="${mealTimings.get(mt)}"></span></div>
+                            <div class="small text-muted mb-3"><i class="bi bi-hourglass-split me-1"></i>Cutoff: <strong th:text="${cutoffMap.get(mt)}"></strong></div>
+                        </div>
+
+                        <div th:if="${openMap.get(mt)}" class="d-flex gap-2">
+                            <form th:action="@{/student/attendance}" method="post" class="flex-fill">
+                                <input type="hidden" name="attendanceDate" th:value="${selectedDate}">
+                                <input type="hidden" name="mealType" th:value="${mt}">
+                                <input type="hidden" name="attending" value="true">
+                                <button type="submit" class="btn btn-brand btn-sm w-100">
+                                    <i class="bi bi-check-lg me-1"></i>Attending
+                                </button>
+                            </form>
+                            <form th:action="@{/student/attendance}" method="post" class="flex-fill">
+                                <input type="hidden" name="attendanceDate" th:value="${selectedDate}">
+                                <input type="hidden" name="mealType" th:value="${mt}">
+                                <input type="hidden" name="attending" value="false">
+                                <button type="submit" class="btn btn-outline-secondary btn-sm w-100 rounded-3">
+                                    <i class="bi bi-x-lg me-1"></i>Skip
+                                </button>
+                            </form>
+                        </div>
+                        <div th:if="${!openMap.get(mt)}" class="alert alert-light border text-muted small py-2 mb-0 text-center">
+                            <i class="bi bi-lock me-1"></i>Deadline closed for this date
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Table -->
+            <div class="sm-card overflow-hidden">
+                <div class="p-3 border-bottom bg-white">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-brand me-2"></i>Your Attendance History</h6>
+                </div>
+                <div class="table-responsive" th:if="${!#lists.isEmpty(history)}">
+                    <table class="table sm-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Meal</th>
+                                <th>Status</th>
+                                <th>Marked At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="h, stat : ${history}" th:if="${stat.index < 20}">
+                                <td class="fw-medium" th:text="${h.attendanceDate}">2026-11-29</td>
+                                <td th:text="${h.mealType.displayName}">Lunch</td>
+                                <td>
+                                    <span th:if="${h.attending}" class="badge bg-success rounded-pill">Attending</span>
+                                    <span th:if="${!h.attending}" class="badge bg-secondary rounded-pill">Skipped</span>
+                                </td>
+                                <td class="small text-muted" th:text="${#temporals.format(h.markedAt, 'dd MMM yyyy HH:mm')}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state m-3" th:if="${#lists.isEmpty(history)}">
+                    <i class="bi bi-calendar2-x"></i>
+                    <p class="small text-muted mb-0 mt-2">No attendance records yet.</p>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

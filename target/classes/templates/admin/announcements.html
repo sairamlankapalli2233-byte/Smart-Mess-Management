@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Announcement Management')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: adminSidebar('announcements')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Announcement Management')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <div class="sm-card p-4 mb-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-8">
+                        <form method="get" class="row g-2">
+                            <div class="col-md-5">
+                                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search announcements...">
+                            </div>
+                            <div class="col-md-4">
+                                <select name="priority" class="form-select">
+                                    <option value="">All Priorities</option>
+                                    <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.displayName}" th:selected="${p == selectedPriority}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-outline-brand w-100">Filter</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#annModal" onclick="openAddAnnModal()">
+                            <i class="bi bi-plus-lg me-1"></i> New Announcement
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4" th:if="${!#lists.isEmpty(announcements)}">
+                <div class="col-md-6" th:each="a : ${announcements}">
+                    <div class="sm-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                <h5 class="fw-bold mb-0" th:text="${a.title}">Title</h5>
+                                <div class="d-flex gap-1">
+                                    <span th:class="'badge bg-' + ${a.priority.badgeClass}" th:text="${a.priority.displayName}">Priority</span>
+                                    <span th:if="${a.expired}" class="badge bg-secondary">Expired</span>
+                                </div>
+                            </div>
+                            <p class="small text-secondary mb-3" th:text="${a.message}"></p>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                            <small class="text-muted">Expires: <strong th:text="${a.expiryDate}"></strong></small>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-sm btn-light border"
+                                        th:data-id="${a.id}"
+                                        th:data-title="${a.title}"
+                                        th:data-message="${a.message}"
+                                        th:data-priority="${a.priority}"
+                                        th:data-expiry="${a.expiryDate}"
+                                        onclick="openEditAnnModal(this)"><i class="bi bi-pencil"></i></button>
+                                <form th:action="@{/admin/announcements/delete/{id}(id=${a.id})}" method="post" class="d-inline"
+                                      data-confirm="Delete this announcement?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="empty-state" th:if="${#lists.isEmpty(announcements)}">
+                <i class="bi bi-megaphone"></i>
+                <h6 class="fw-bold mt-2">No Announcements Created</h6>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<!-- Add/Edit Announcement Modal -->
+<div class="modal fade" id="annModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <form th:action="@{/admin/announcements/save}" th:object="${announcementForm}" method="post" class="needs-validation" novalidate data-loading="true">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="annModalTitle">Publish Announcement</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" th:field="*{id}" id="annId">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Title</label>
+                        <input type="text" th:field="*{title}" id="annTitle" class="form-control" required maxlength="150">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Message</label>
+                        <textarea th:field="*{message}" id="annMessage" rows="4" class="form-control" required></textarea>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Priority</label>
+                            <select th:field="*{priority}" id="annPriority" class="form-select" required>
+                                <option th:each="p : ${priorities}" th:value="${p}" th:text="${p.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-semibold">Expiry Date</label>
+                            <input type="date" th:field="*{expiryDate}" id="annExpiry" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-brand">Publish</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script>
+    function openAddAnnModal() {
+        document.getElementById('annModalTitle').textContent = 'Publish Announcement';
+        document.getElementById('annId').value = '';
+        document.getElementById('annTitle').value = '';
+        document.getElementById('annMessage').value = '';
+    }
+    function openEditAnnModal(btn) {
+        document.getElementById('annModalTitle').textContent = 'Edit Announcement';
+        document.getElementById('annId').value = btn.dataset.id;
+        document.getElementById('annTitle').value = btn.dataset.title;
+        document.getElementById('annMessage').value = btn.dataset.message;
+        document.getElementById('annPriority').value = btn.dataset.priority;
+        document.getElementById('annExpiry').value = btn.dataset.expiry;
+        new bootstrap.Modal(document.getElementById('annModal')).show();
+    }
+</script>
+</body>
+</html>

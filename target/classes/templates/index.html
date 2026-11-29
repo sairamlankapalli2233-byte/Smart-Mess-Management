@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Welcome to AU MESS MATE')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<nav th:replace="~{fragments/navbar :: publicNavbar}"></nav>
+
+<!-- Hero Section -->
+<section class="hero-section py-5 border-bottom">
+    <div class="hero-watermark"></div>
+    <div class="container py-lg-4 position-relative">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="badge bg-gold-soft px-3 py-2 rounded-pill fw-semibold mb-3 text-wrap text-start lh-base border border-warning border-opacity-25">
+                    📣 Andhra University Mess Mate &ndash; Where Great Food Meets a Happier Campus! 💛
+                </span>
+                <h1 class="display-4 fw-extrabold lh-sm mb-2" style="font-weight:800;">
+                    <span class="text-brand">Welcome to</span><br><span class="brand-wordmark text-gold">AU MESS MATE</span>
+                </h1>
+                <div class="hero-gold-underline"></div>
+                <p class="lead text-secondary mb-4">
+                    Discover daily menus, enjoy fresh meals, share your feedback, and make your college dining experience smarter and better. Because every meal matters, and every student deserves the best! 🌿✨
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a th:href="@{/menu/today}" class="btn btn-brand btn-lg rounded-pill px-4">
+                        <i class="bi bi-egg-fried me-2"></i>View Today's Menu &rarr;
+                    </a>
+                    <a sec:authorize="isAnonymous()" th:href="@{/login}" class="btn btn-outline-brand btn-lg rounded-pill px-4">
+                        <i class="bi bi-mortarboard me-2"></i>Student Login &rarr;
+                    </a>
+                    <a sec:authorize="isAnonymous()" th:href="@{/register}" class="btn btn-gold btn-lg rounded-pill px-4">
+                        Register
+                    </a>
+                    <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}" class="btn btn-outline-brand btn-lg rounded-pill px-4">
+                        Go to Dashboard
+                    </a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-outline-brand btn-lg rounded-pill px-4">
+                        Go to Admin Console
+                    </a>
+                </div>
+                <div class="row g-3 pt-2">
+                    <div class="col-4">
+                        <div class="bg-white p-3 rounded-4 border shadow-sm text-center">
+                            <div class="fw-bold fs-4 text-brand" th:text="${totalStudents} + '+'">4+</div>
+                            <div class="small text-muted">Active Students</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="bg-white p-3 rounded-4 border shadow-sm text-center">
+                            <div class="fw-bold fs-4 text-gold" th:text="${avgRating} + ' ★'">4.6 ★</div>
+                            <div class="small text-muted">Mess Rating</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="bg-white p-3 rounded-4 border shadow-sm text-center">
+                            <div class="fw-bold fs-4 text-brand">3 Meals</div>
+                            <div class="small text-muted">Served Fresh Daily</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="hero-image-frame mb-3">
+                    <img th:src="@{/images/au-hero-meal.jpg}" alt="Andhra University Engineering Hostel Meal Plate" style="height:290px;">
+                </div>
+                <div class="au-campus-frame">
+                    <img th:src="@{/images/au-campus.jpg}" alt="Andhra University Campus Main Gate" style="height:210px;">
+                    <div class="au-campus-caption d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold small">Andhra University Campus</div>
+                            <div style="font-size:0.75rem;" class="opacity-75">NAAC A++ Accredited &bull; Smart Campus Dining</div>
+                        </div>
+                        <span class="badge bg-brand rounded-pill">Visakhapatnam</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Today's Menu Section -->
+<section class="py-5 bg-white border-bottom">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-2">
+            <div>
+                <span class="text-brand fw-bold text-uppercase small">Freshly Prepared</span>
+                <h2 class="fw-bold mb-1">Today's Menu <span class="text-muted fs-5 fw-normal" th:text="'(' + ${#temporals.format(today, 'EEEE, dd MMM yyyy')} + ')'"></span></h2>
+            </div>
+            <a th:href="@{/menu/weekly}" class="btn btn-outline-brand btn-sm">
+                <i class="bi bi-calendar-week me-1"></i> Full Weekly Menu
+            </a>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4" th:each="mt : ${mealTypes}">
+                <div th:replace="~{fragments/cards :: mealCard(${mt}, ${todayMenus.get(mt)}, ${mt.defaultTiming})}"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How SmartMess Works -->
+<section class="py-5">
+    <div class="container">
+        <!-- How AU MESS MATE Works -->
+        <div class="text-center max-w-lg mx-auto mb-5">
+            <span class="text-brand fw-bold text-uppercase small">Simple Workflow</span>
+            <h2 class="fw-bold mt-1">How AU MESS MATE Works</h2>
+            <p class="text-muted">Connecting students and mess management in real time for better dining and zero waste.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="sm-card p-4 h-100">
+                    <div class="kpi-icon bg-brand-soft mb-3"><i class="bi bi-calendar2-check"></i></div>
+                    <h5 class="fw-bold">1. Check Menu &amp; Mark Attendance</h5>
+                    <p class="text-muted small mb-0">Browse daily or weekly meals and confirm your attendance before the cutoff so chefs cook exact portions.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sm-card p-4 h-100">
+                    <div class="kpi-icon bg-warning bg-opacity-10 text-warning mb-3"><i class="bi bi-star-fill"></i></div>
+                    <h5 class="fw-bold">2. Rate Meals &amp; Share Feedback</h5>
+                    <p class="text-muted small mb-0">Rate taste, quality, quantity, and cleanliness on a 5-star scale so the mess committee improves what matters.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="sm-card p-4 h-100">
+                    <div class="kpi-icon bg-info bg-opacity-10 text-info mb-3"><i class="bi bi-recycle"></i></div>
+                    <h5 class="fw-bold">3. Track Issues &amp; Cut Food Waste</h5>
+                    <p class="text-muted small mb-0">Submit issues with photo proof, track resolution live, and monitor daily food waste reduction across campus.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="py-5 bg-white border-top border-bottom">
+    <div class="container">
+        <div class="text-center mb-5">
+            <span class="text-brand fw-bold text-uppercase small">Platform Capabilities</span>
+            <h2 class="fw-bold mt-1">Built for Modern Campus Dining</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-sm-6 col-lg-3">
+                <div class="p-4 rounded-4 bg-brand-soft h-100">
+                    <i class="bi bi-journal-check fs-2 text-brand mb-2 d-block"></i>
+                    <h6 class="fw-bold">Live Menu Schedules</h6>
+                    <p class="small text-secondary mb-0">Daily and 7-day weekly planners with chef special badges and serving hours.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="p-4 rounded-4 bg-brand-soft h-100">
+                    <i class="bi bi-bar-chart-line fs-2 text-brand mb-2 d-block"></i>
+                    <h6 class="fw-bold">Smart Analytics</h6>
+                    <p class="small text-secondary mb-0">Interactive Chart.js insights for ratings, attendance trends, and food waste.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="p-4 rounded-4 bg-brand-soft h-100">
+                    <i class="bi bi-shield-check fs-2 text-brand mb-2 d-block"></i>
+                    <h6 class="fw-bold">Complaint Tracking</h6>
+                    <p class="small text-secondary mb-0">Transparent Pending, In Progress, and Resolved workflows with admin responses.</p>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <div class="p-4 rounded-4 bg-brand-soft h-100">
+                    <i class="bi bi-megaphone fs-2 text-brand mb-2 d-block"></i>
+                    <h6 class="fw-bold">Instant Notices</h6>
+                    <p class="small text-secondary mb-0">Priority-tagged announcements for festival feasts, holiday hours, or menu swaps.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Food Feedback & Announcements -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0"><i class="bi bi-chat-heart text-brand me-2"></i>Recent Student Feedback</h4>
+                    <span class="badge bg-warning text-dark rounded-pill px-3 py-2 fw-bold" th:text="'Avg ' + ${avgRating} + ' / 5.0'"></span>
+                </div>
+                <div class="d-flex flex-column gap-3" th:if="${!#lists.isEmpty(recentFeedbacks)}">
+                    <div class="sm-card p-3" th:each="fb : ${recentFeedbacks}">
+                        <div class="d-flex justify-content-between align-items-start mb-1">
+                            <div>
+                                <span class="fw-bold" th:text="${fb.user.fullName}">Student</span>
+                                <span class="badge bg-brand-soft ms-2" th:text="${fb.mealType.displayName}">Lunch</span>
+                            </div>
+                            <span class="text-warning fw-bold"><i class="bi bi-star-fill me-1"></i><span th:text="${fb.overallRating}">4.8</span></span>
+                        </div>
+                        <p class="text-muted small mb-0" th:text="${fb.comments != null and !fb.comments.isBlank() ? fb.comments : 'Rated this meal.'}">Comment</p>
+                    </div>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(recentFeedbacks)}">
+                    <i class="bi bi-star"></i>
+                    <p class="mt-2 mb-0 text-muted">No feedback submitted yet.</p>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0"><i class="bi bi-megaphone text-brand me-2"></i>Campus Announcements</h4>
+                    <a th:href="@{/announcements}" class="small fw-semibold text-brand text-decoration-none">View all &rarr;</a>
+                </div>
+                <div class="d-flex flex-column gap-3" th:if="${!#lists.isEmpty(announcements)}">
+                    <div class="sm-card p-3" th:each="ann, stat : ${announcements}" th:if="${stat.index < 3}">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <h6 class="fw-bold mb-0" th:text="${ann.title}">Notice Title</h6>
+                            <span th:class="'badge bg-' + ${ann.priority.badgeClass}" th:text="${ann.priority.displayName}">Normal</span>
+                        </div>
+                        <p class="text-muted small mb-1" th:text="${ann.message}">Message</p>
+                        <small class="text-secondary"><i class="bi bi-calendar-event me-1"></i>Valid until <span th:text="${ann.expiryDate}">2026-12-01</span></small>
+                    </div>
+                </div>
+                <div class="empty-state" th:if="${#lists.isEmpty(announcements)}">
+                    <i class="bi bi-bell-slash"></i>
+                    <p class="mt-2 mb-0 text-muted">No active announcements right now.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer th:fragment="footer" class="au-footer py-4 mt-auto">
+    <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-2 small">
+        <div class="d-flex align-items-center gap-2">
+            <img th:src="@{/images/au-emblem.webp}" alt="AU MESS MATE Logo" class="bg-white rounded-circle p-0.5" style="width:24px;height:24px;object-fit:contain;">
+            <span class="brand-wordmark text-gold">AU MESS MATE</span>
+            <span class="text-white-50">&mdash; "Where Great Food Meets a Happier Campus!"</span>
+        </div>
+        <div class="text-white-50">&copy; <span th:text="${#temporals.year(#temporals.createNow())}">2026</span> Andhra University &bull; A.U. Engineering Hostels Dining</div>
+    </div>
+</footer>
+</body>
+</html>

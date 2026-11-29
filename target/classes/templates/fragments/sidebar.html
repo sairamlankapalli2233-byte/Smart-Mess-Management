@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Student Sidebar -->
+<div th:fragment="studentSidebar(activePage)">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside id="appSidebar" class="app-sidebar">
+        <div class="brand-box">
+            <div class="au-sidebar-banner">
+                <img th:src="@{/images/au-logo.jpg}" alt="Andhra University">
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <img th:src="@{/images/au-emblem.webp}" alt="AU MESS MATE Logo" style="width:40px;height:40px;object-fit:contain;">
+                <div>
+                    <div class="brand-wordmark text-brand lh-1" style="font-size:1.05rem;">AU MESS MATE</div>
+                    <small class="text-muted" style="font-size:0.72rem;">Student Portal</small>
+                </div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="sidebar-section-label">Main</div>
+            <a th:href="@{/student/dashboard}" th:classappend="${activePage == 'dashboard'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-grid-1x2-fill"></i> Dashboard
+            </a>
+            <a th:href="@{/menu/today}" th:classappend="${activePage == 'menu-today'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-egg-fried"></i> Today's Menu
+            </a>
+            <a th:href="@{/menu/weekly}" th:classappend="${activePage == 'menu-weekly'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-calendar-week"></i> Weekly Menu
+            </a>
+
+            <div class="sidebar-section-label">Mess Services</div>
+            <a th:href="@{/student/attendance}" th:classappend="${activePage == 'attendance'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-calendar-check"></i> Meal Attendance
+            </a>
+            <a th:href="@{/student/feedback}" th:classappend="${activePage == 'feedback'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-star-half"></i> Rate Food
+            </a>
+            <a th:href="@{/student/complaints/new}" th:classappend="${activePage == 'complaint-new'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-exclamation-diamond"></i> Submit Complaint
+            </a>
+            <a th:href="@{/student/complaints}" th:classappend="${activePage == 'complaints'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-clipboard-check"></i> Track Complaints
+            </a>
+            <a th:href="@{/student/announcements}" th:classappend="${activePage == 'announcements'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-megaphone"></i> Announcements
+            </a>
+
+            <div class="sidebar-section-label">Account</div>
+            <a th:href="@{/student/profile}" th:classappend="${activePage == 'profile'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-person-circle"></i> Profile
+            </a>
+            <form th:action="@{/logout}" method="post" class="mt-2">
+                <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-danger">
+                    <i class="bi bi-box-arrow-left text-danger"></i> Logout
+                </button>
+            </form>
+        </nav>
+    </aside>
+</div>
+
+<!-- Admin Sidebar (Matches required Admin navigation order) -->
+<div th:fragment="adminSidebar(activePage)">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside id="appSidebar" class="app-sidebar">
+        <div class="brand-box">
+            <div class="au-sidebar-banner">
+                <img th:src="@{/images/au-logo.jpg}" alt="Andhra University">
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <img th:src="@{/images/au-emblem.webp}" alt="AU MESS MATE Logo" style="width:40px;height:40px;object-fit:contain;">
+                <div>
+                    <div class="brand-wordmark text-brand lh-1" style="font-size:1.05rem;">AU MESS MATE</div>
+                    <small class="text-muted" style="font-size:0.72rem;">Admin Console</small>
+                </div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a th:href="@{/admin/dashboard}" th:classappend="${activePage == 'dashboard'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+            <a th:href="@{/admin/menus}" th:classappend="${activePage == 'menus'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-journal-richtext"></i> Menu Management
+            </a>
+            <a th:href="@{/menu/weekly}" th:classappend="${activePage == 'menu-weekly'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-calendar-week"></i> Weekly Menu
+            </a>
+            <a th:href="@{/admin/students}" th:classappend="${activePage == 'students'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-people"></i> Student Management
+            </a>
+            <a th:href="@{/admin/feedback}" th:classappend="${activePage == 'feedback'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-star"></i> Feedback &amp; Ratings
+            </a>
+            <a th:href="@{/admin/complaints}" th:classappend="${activePage == 'complaints'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-chat-square-dots"></i> Complaints
+            </a>
+            <a th:href="@{/admin/announcements}" th:classappend="${activePage == 'announcements'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-megaphone"></i> Announcements
+            </a>
+            <a th:href="@{/admin/attendance}" th:classappend="${activePage == 'attendance'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-calendar2-check"></i> Meal Attendance
+            </a>
+            <a th:href="@{/admin/waste}" th:classappend="${activePage == 'waste'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-recycle"></i> Food Waste
+            </a>
+            <a th:href="@{/admin/reports}" th:classappend="${activePage == 'reports'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-file-earmark-bar-graph"></i> Reports
+            </a>
+            <a th:href="@{/admin/settings}" th:classappend="${activePage == 'settings'} ? 'active'" class="sidebar-link">
+                <i class="bi bi-gear"></i> Settings
+            </a>
+            <form th:action="@{/logout}" method="post" class="mt-2">
+                <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-danger">
+                    <i class="bi bi-box-arrow-left text-danger"></i> Logout
+                </button>
+            </form>
+        </nav>
+    </aside>
+</div>
+
+</body>
+</html>

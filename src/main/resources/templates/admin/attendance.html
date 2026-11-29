@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Attendance Management')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: adminSidebar('attendance')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Meal Attendance Management')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <!-- Expected Meal Counts -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4" th:each="mt : ${mealTypes}">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="small text-muted fw-semibold" th:text="${mt.displayName} + ' Expected'">Meal</div>
+                            <div class="fs-3 fw-bold text-brand" th:text="${mealCounts.get(mt)}">0</div>
+                        </div>
+                        <span class="kpi-icon bg-brand-soft"><i th:class="'bi ' + ${mt.iconClass}"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chart & Filter -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="sm-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">7-Day Expected Meal Attendance Trend</h6>
+                        <canvas id="attTrendChart" height="130"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="sm-card p-4 h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <h6 class="fw-bold mb-3">Filter Attendance Log</h6>
+                            <form method="get" class="d-flex flex-column gap-3">
+                                <div>
+                                    <label class="form-label small fw-semibold">Date</label>
+                                    <input type="date" name="date" th:value="${selectedDate}" class="form-control">
+                                </div>
+                                <div>
+                                    <label class="form-label small fw-semibold">Meal Type</label>
+                                    <select name="mealType" class="form-select">
+                                        <option value="">All Meals</option>
+                                        <option th:each="mt : ${mealTypes}" th:value="${mt}" th:text="${mt.displayName}" th:selected="${mt == selectedMealType}"></option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-brand">Apply Filter</button>
+                            </form>
+                        </div>
+                        <a th:href="@{/admin/reports/export(type='attendance')}" class="btn btn-outline-brand btn-sm mt-3">
+                            <i class="bi bi-download me-1"></i> Export Today's CSV
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sm-card overflow-hidden">
+                <div class="p-3 border-bottom bg-white">
+                    <h6 class="fw-bold mb-0" th:text="'Attendance Records for ' + ${selectedDate}">Records</h6>
+                </div>
+                <div class="table-responsive" th:if="${!#lists.isEmpty(records)}">
+                    <table class="table sm-table mb-0">
+                        <thead>
+                            <tr><th>Student</th><th>Roll No</th><th>Meal</th><th>Response</th><th>Marked At</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="r : ${records}">
+                                <td class="fw-medium" th:text="${r.user.fullName}">Name</td>
+                                <td><span class="badge bg-light text-dark border" th:text="${r.user.rollNumber}"></span></td>
+                                <td th:text="${r.mealType.displayName}">Lunch</td>
+                                <td>
+                                    <span th:if="${r.attending}" class="badge bg-success rounded-pill">Attending</span>
+                                    <span th:if="${!r.attending}" class="badge bg-secondary rounded-pill">Skipping</span>
+                                </td>
+                                <td class="small text-muted" th:text="${#temporals.format(r.markedAt, 'dd MMM yyyy HH:mm')}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state m-3" th:if="${#lists.isEmpty(records)}">
+                    <i class="bi bi-calendar2-check"></i>
+                    <h6 class="fw-bold mt-2">No Attendance Records for Selected Filter</h6>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    const attChart = /*[[${weeklyChart}]]*/ {labels:[], breakfast:[], lunch:[], dinner:[]};
+    new Chart(document.getElementById('attTrendChart'), {
+        type: 'bar',
+        data: {
+            labels: attChart.labels,
+            datasets: [
+                { label: 'Tiffin', data: attChart.breakfast, backgroundColor: '#f59e0b', borderRadius: 5 },
+                { label: 'Lunch', data: attChart.lunch, backgroundColor: '#0a224e', borderRadius: 5 },
+                { label: 'Supper', data: attChart.dinner, backgroundColor: '#1d4ed8', borderRadius: 5 }
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+</script>
+</body>
+</html>

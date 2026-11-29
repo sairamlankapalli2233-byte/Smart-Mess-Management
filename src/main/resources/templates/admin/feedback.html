@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Feedback & Ratings')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: adminSidebar('feedback')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Feedback & Food Ratings')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <!-- Highlights Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="kpi-card h-100">
+                        <div>
+                            <div class="small text-muted fw-semibold">Overall Mess Rating</div>
+                            <div class="fs-2 fw-bold text-brand"><span th:text="${avgRating}">4.6</span> <small class="fs-6 text-warning">★ / 5.0</small></div>
+                        </div>
+                        <span class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-star-fill"></i></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="sm-card p-3 h-100 border-start border-4 border-success">
+                        <div class="small fw-bold text-success text-uppercase mb-1"><i class="bi bi-hand-thumbs-up-fill me-1"></i>Most Liked Food</div>
+                        <div th:if="${mostLiked != null}">
+                            <div class="fw-bold small" th:text="${mostLiked.foodItems}">Items</div>
+                            <div class="small text-muted">
+                                <span th:text="${mostLiked.mealType}"></span> &bull;
+                                <strong class="text-warning" th:text="${mostLiked.avgRating} + ' ★'"></strong>
+                            </div>
+                        </div>
+                        <div th:if="${mostLiked == null}" class="small text-muted">No menu-linked ratings yet.</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="sm-card p-3 h-100 border-start border-4 border-danger">
+                        <div class="small fw-bold text-danger text-uppercase mb-1"><i class="bi bi-hand-thumbs-down-fill me-1"></i>Least Rated Food</div>
+                        <div th:if="${leastRated != null}">
+                            <div class="fw-bold small" th:text="${leastRated.foodItems}">Items</div>
+                            <div class="small text-muted">
+                                <span th:text="${leastRated.mealType}"></span> &bull;
+                                <strong class="text-danger" th:text="${leastRated.avgRating} + ' ★'"></strong>
+                            </div>
+                        </div>
+                        <div th:if="${leastRated == null}" class="small text-muted">No menu-linked ratings yet.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="sm-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Average Ratings by Quality Dimension</h6>
+                        <canvas id="categoryRatingChart" height="150"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="sm-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Average Ratings by Meal Type</h6>
+                        <canvas id="mealRatingChart" height="150"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter & Table -->
+            <div class="sm-card p-4 mb-3">
+                <form method="get" class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Date</label>
+                        <input type="date" name="date" th:value="${selectedDate}" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-semibold">Meal Type</label>
+                        <select name="mealType" class="form-select">
+                            <option value="">All Meals</option>
+                            <option th:each="mt : ${mealTypes}" th:value="${mt}" th:text="${mt.displayName}" th:selected="${mt == selectedMealType}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Keyword</label>
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search comments or student...">
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-brand flex-fill">Filter</button>
+                        <a th:href="@{/admin/feedback}" class="btn btn-light border">Reset</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="sm-card overflow-hidden">
+                <div class="table-responsive" th:if="${!feedbackPage.isEmpty()}">
+                    <table class="table sm-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date &amp; Meal</th>
+                                <th>Student</th>
+                                <th>Scores (T / Q / Qty / C)</th>
+                                <th>Overall</th>
+                                <th>Comments</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="fb : ${feedbackPage.content}">
+                                <td>
+                                    <div class="fw-semibold small" th:text="${fb.feedbackDate}"></div>
+                                    <span class="badge bg-brand-soft" th:text="${fb.mealType.displayName}"></span>
+                                </td>
+                                <td>
+                                    <div class="fw-medium small" th:text="${fb.user.fullName}"></div>
+                                    <small class="text-muted" th:text="${fb.user.rollNumber}"></small>
+                                </td>
+                                <td class="small">
+                                    <span th:text="${fb.tasteRating} + ' / ' + ${fb.qualityRating} + ' / ' + ${fb.quantityRating} + ' / ' + ${fb.cleanlinessRating}"></span>
+                                </td>
+                                <td><span class="badge bg-warning text-dark fw-bold" th:text="${fb.overallRating} + ' ★'"></span></td>
+                                <td class="small text-secondary" th:text="${fb.comments}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state m-3" th:if="${feedbackPage.isEmpty()}">
+                    <i class="bi bi-star"></i>
+                    <h6 class="fw-bold mt-2">No Feedback Records Found</h6>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    const catAvg = /*[[${categoryAverages}]]*/ {};
+    const mealAvg = /*[[${ratingByMeal}]]*/ {};
+    new Chart(document.getElementById('categoryRatingChart'), {
+        type: 'radar',
+        data: {
+            labels: Object.keys(catAvg),
+            datasets: [{ label: 'Avg Score', data: Object.values(catAvg), backgroundColor: 'rgba(10,34,78,0.18)', borderColor: '#0a224e', pointBackgroundColor: '#f59e0b' }]
+        },
+        options: { scales: { r: { min: 0, max: 5 } } }
+    });
+    new Chart(document.getElementById('mealRatingChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(mealAvg),
+            datasets: [{ label: 'Avg Stars', data: Object.values(mealAvg), backgroundColor: ['#f59e0b','#0a224e','#1d4ed8'], borderRadius: 8 }]
+        },
+        options: { scales: { y: { min: 0, max: 5 } }, plugins: { legend: { display: false } } }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Weekly Menu')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div sec:authorize="hasRole('STUDENT')" class="app-shell">
+    <div th:replace="~{fragments/sidebar :: studentSidebar('menu-weekly')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Weekly Mess Menu')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/menu-weekly-content :: content}"></div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div sec:authorize="hasRole('ADMIN')" class="app-shell">
+    <div th:replace="~{fragments/sidebar :: adminSidebar('menu-weekly')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Weekly Mess Menu')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/menu-weekly-content :: content}"></div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div sec:authorize="isAnonymous()" class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/navbar :: publicNavbar}"></nav>
+    <main class="container py-5 flex-grow-1">
+        <div th:replace="~{fragments/menu-weekly-content :: content}"></div>
+    </main>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

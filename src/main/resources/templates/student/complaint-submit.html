@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Submit Complaint')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: studentSidebar('complaint-new')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Submit a Complaint')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="sm-card p-4 p-md-5">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <h4 class="fw-bold mb-1"><i class="bi bi-exclamation-diamond text-danger me-2"></i>Report an Issue</h4>
+                                <p class="text-muted small mb-0">Our mess committee reviews every complaint and posts updates here.</p>
+                            </div>
+                            <a th:href="@{/student/complaints}" class="btn btn-outline-brand btn-sm">Track My Complaints</a>
+                        </div>
+
+                        <form th:action="@{/student/complaints/new}" th:object="${complaintForm}" method="post"
+                              enctype="multipart/form-data" class="needs-validation" novalidate data-loading="true">
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label fw-semibold small">Complaint Title</label>
+                                    <input type="text" th:field="*{title}" class="form-control" placeholder="Brief summary of the issue" required maxlength="150">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Category</label>
+                                    <select th:field="*{category}" class="form-select" required>
+                                        <option value="">Select Category</option>
+                                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}"></option>
+                                    </select>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('category')}" th:errors="*{category}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Incident Date</label>
+                                    <input type="date" th:field="*{complaintDate}" class="form-control" required>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('complaintDate')}" th:errors="*{complaintDate}"></div>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label fw-semibold small">Detailed Description</label>
+                                    <textarea th:field="*{description}" rows="4" class="form-control" placeholder="Describe when and where the issue happened..." required></textarea>
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></div>
+                                </div>
+                                <div class="col-md-12">
+                                    <label class="form-label fw-semibold small">Attach Photo (Optional, max 5 MB)</label>
+                                    <input type="file" name="imageFile" accept="image/*" class="form-control">
+                                    <div class="form-text">Supported formats: JPG, PNG, WEBP, GIF.</div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-end gap-2 mt-4">
+                                <a th:href="@{/student/complaints}" class="btn btn-light border rounded-3 px-4">Cancel</a>
+                                <button type="submit" class="btn btn-brand px-4" data-loading-text="Submitting...">
+                                    <i class="bi bi-send me-1"></i> Submit Complaint
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

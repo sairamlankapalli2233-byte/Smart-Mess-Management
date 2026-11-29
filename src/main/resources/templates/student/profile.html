@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Profile')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: studentSidebar('profile')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Student Profile')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <div class="row g-4">
+                <!-- Left: Profile Details & Password -->
+                <div class="col-lg-5">
+                    <div class="sm-card p-4 mb-4">
+                        <div class="d-flex align-items-center gap-3 mb-4">
+                            <span class="bg-brand text-white rounded-circle d-inline-flex align-items-center justify-content-center fw-bold fs-3" style="width:60px;height:60px;"
+                                  th:text="${#strings.substring(student.fullName, 0, 1)}">S</span>
+                            <div>
+                                <h5 class="fw-bold mb-0" th:text="${student.fullName}">Name</h5>
+                                <div class="text-muted small" th:text="${student.email}">email</div>
+                                <span class="badge bg-brand-soft mt-1" th:text="${student.rollNumber}">CS2024001</span>
+                            </div>
+                        </div>
+
+                        <form th:action="@{/student/profile}" th:object="${profileForm}" method="post" class="needs-validation" novalidate data-loading="true">
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Full Name</label>
+                                <input type="text" th:field="*{fullName}" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Department</label>
+                                <input type="text" th:field="*{department}" class="form-control" required>
+                            </div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold small">Year</label>
+                                    <input type="text" th:field="*{year}" class="form-control" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold small">Phone</label>
+                                    <input type="text" th:field="*{phone}" class="form-control" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-brand w-100">Update Profile</button>
+                        </form>
+                    </div>
+
+                    <div class="sm-card p-4">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-shield-lock text-brand me-2"></i>Change Password</h6>
+                        <form th:action="@{/student/profile/password}" method="post" class="needs-validation" novalidate data-loading="true">
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">Current Password</label>
+                                <input type="password" name="currentPassword" class="form-control" required>
+                            </div>
+                            <div class="mb-2">
+                                <label class="form-label small fw-semibold">New Password</label>
+                                <input type="password" name="newPassword" class="form-control" minlength="6" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Confirm New Password</label>
+                                <input type="password" name="confirmPassword" class="form-control" minlength="6" required>
+                            </div>
+                            <button type="submit" class="btn btn-outline-brand w-100">Update Password</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Right: Past Feedback & Complaints -->
+                <div class="col-lg-7">
+                    <div class="sm-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-star text-warning me-2"></i>My Feedback History</h6>
+                            <a th:href="@{/student/feedback}" class="small text-brand fw-semibold text-decoration-none">Rate Meal &rarr;</a>
+                        </div>
+                        <div class="d-flex flex-column gap-2" th:if="${!#lists.isEmpty(myFeedbacks)}">
+                            <div class="p-3 rounded-3 border" th:each="fb : ${myFeedbacks}">
+                                <div class="d-flex justify-content-between">
+                                    <strong class="small" th:text="${fb.mealType.displayName} + ' (' + ${fb.feedbackDate} + ')'"></strong>
+                                    <span class="badge bg-warning text-dark" th:text="${fb.overallRating} + ' ★'"></span>
+                                </div>
+                                <div class="small text-muted mt-1" th:text="${fb.comments}"></div>
+                            </div>
+                        </div>
+                        <p class="small text-muted mb-0" th:if="${#lists.isEmpty(myFeedbacks)}">No feedback submitted yet.</p>
+                    </div>
+
+                    <div class="sm-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0"><i class="bi bi-chat-square-dots text-brand me-2"></i>My Complaint History</h6>
+                            <a th:href="@{/student/complaints}" class="small text-brand fw-semibold text-decoration-none">Track All &rarr;</a>
+                        </div>
+                        <div class="d-flex flex-column gap-2" th:if="${!#lists.isEmpty(myComplaints)}">
+                            <div class="p-3 rounded-3 border" th:each="c : ${myComplaints}">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong class="small" th:text="${c.title}"></strong>
+                                    <span th:class="'badge bg-' + ${c.status.badgeClass}" th:text="${c.status.displayName}"></span>
+                                </div>
+                                <div class="small text-muted mt-1" th:text="${c.category.displayName} + ' &bull; ' + ${c.complaintDate}"></div>
+                            </div>
+                        </div>
+                        <p class="small text-muted mb-0" th:if="${#lists.isEmpty(myComplaints)}">No complaints submitted.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Today\'s Menu')}"></head>
+<body class="d-flex flex-column min-vh-100">
+
+<div sec:authorize="hasRole('STUDENT')" class="app-shell">
+    <div th:replace="~{fragments/sidebar :: studentSidebar('menu-today')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Today\'s Mess Menu')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/menu-today-content :: content}"></div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div sec:authorize="!hasRole('STUDENT')" class="d-flex flex-column min-vh-100">
+    <nav th:replace="~{fragments/navbar :: publicNavbar}"></nav>
+    <main class="container py-5 flex-grow-1">
+        <div th:replace="~{fragments/menu-today-content :: content}"></div>
+    </main>
+    <footer th:replace="~{fragments/footer :: footer}"></footer>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

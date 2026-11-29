@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Registration')}"></head>
+<body class="auth-bg d-flex flex-column">
+
+<nav th:replace="~{fragments/navbar :: publicNavbar}"></nav>
+
+<main class="container my-auto py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <div class="sm-card overflow-hidden">
+                <div class="position-relative">
+                    <img th:src="@{/images/au-campus.jpg}" alt="Andhra University Campus" class="w-100 object-fit-cover" style="height:140px;">
+                    <div class="p-2 bg-dark text-center">
+                        <img th:src="@{/images/au-logo.jpg}" alt="Andhra University Logo" style="height:40px;object-fit:contain;">
+                    </div>
+                </div>
+                <div class="p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold mb-1">Student Registration</h3>
+                    <p class="text-muted small">Join <span class="fw-bold text-brand">AU MESS MATE</span> to view menus, rate food, and mark meal attendance</p>
+                </div>
+
+                <form th:action="@{/register}" th:object="${registerRequest}" method="post" class="needs-validation" novalidate data-loading="true">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Full Name</label>
+                            <input type="text" th:field="*{fullName}" class="form-control" placeholder="e.g., Aarav Sharma" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Roll Number</label>
+                            <input type="text" th:field="*{rollNumber}" class="form-control" placeholder="e.g., CS2025012" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('rollNumber')}" th:errors="*{rollNumber}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">College Email</label>
+                            <input type="email" th:field="*{email}" class="form-control" placeholder="you@college.edu" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Phone Number</label>
+                            <input type="text" th:field="*{phone}" class="form-control" placeholder="9876543210" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Department</label>
+                            <select th:field="*{department}" class="form-select" required>
+                                <option value="">Select Department</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Information Tech">Information Tech</option>
+                                <option value="Electronics & Comm">Electronics &amp; Comm</option>
+                                <option value="Mechanical Engg">Mechanical Engg</option>
+                                <option value="Civil Engg">Civil Engg</option>
+                                <option value="Electrical Engg">Electrical Engg</option>
+                                <option value="Biotechnology">Biotechnology</option>
+                                <option value="Management Studies">Management Studies</option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Year</label>
+                            <select th:field="*{year}" class="form-select" required>
+                                <option value="">Select Year</option>
+                                <option value="1st Year">1st Year</option>
+                                <option value="2nd Year">2nd Year</option>
+                                <option value="3rd Year">3rd Year</option>
+                                <option value="4th Year">4th Year</option>
+                                <option value="Postgraduate">Postgraduate</option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('year')}" th:errors="*{year}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Password</label>
+                            <input type="password" th:field="*{password}" class="form-control" minlength="6" placeholder="Min 6 characters" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Confirm Password</label>
+                            <input type="password" th:field="*{confirmPassword}" class="form-control" minlength="6" placeholder="Re-enter password" required>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-brand w-100 py-2.5 mt-4 fw-semibold" data-loading-text="Creating account...">
+                        <i class="bi bi-check2-circle me-1"></i> Create Student Account
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <span class="small text-muted">Already registered?</span>
+                    <a th:href="@{/login}" class="small fw-bold text-brand text-decoration-none ms-1">Sign In</a>
+                </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

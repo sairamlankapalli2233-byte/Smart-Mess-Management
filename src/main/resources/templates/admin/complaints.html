@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Complaint Management')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: adminSidebar('complaints')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Complaint Management')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <!-- Status Summary -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="kpi-card">
+                        <div><div class="small text-muted">Pending</div><div class="fs-3 fw-bold text-warning" th:text="${pendingCount}">0</div></div>
+                        <span class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-hourglass-split"></i></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="kpi-card">
+                        <div><div class="small text-muted">In Progress</div><div class="fs-3 fw-bold text-info" th:text="${inProgressCount}">0</div></div>
+                        <span class="kpi-icon bg-info bg-opacity-10 text-info"><i class="bi bi-arrow-repeat"></i></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="kpi-card">
+                        <div><div class="small text-muted">Resolved</div><div class="fs-3 fw-bold text-success" th:text="${resolvedCount}">0</div></div>
+                        <span class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle-fill"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="sm-card p-4 mb-4">
+                <form method="get" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search title, description, student...">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="status" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}" th:selected="${s == selectedStatus}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select name="category" class="form-select">
+                            <option value="">All Categories</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}" th:selected="${cat == selectedCategory}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-2">
+                        <button type="submit" class="btn btn-brand flex-fill">Filter</button>
+                        <a th:href="@{/admin/complaints}" class="btn btn-light border">Reset</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Complaints Table -->
+            <div class="sm-card overflow-hidden">
+                <div class="table-responsive" th:if="${!complaintPage.isEmpty()}">
+                    <table class="table sm-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Complaint</th>
+                                <th>Student</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="c : ${complaintPage.content}">
+                                <td class="small fw-bold" th:text="'#' + ${c.id}">#1</td>
+                                <td>
+                                    <div class="fw-bold small" th:text="${c.title}">Title</div>
+                                    <small class="text-muted" th:text="${c.complaintDate}"></small>
+                                </td>
+                                <td>
+                                    <div class="small fw-medium" th:text="${c.user.fullName}">Name</div>
+                                    <small class="text-muted" th:text="${c.user.rollNumber}"></small>
+                                </td>
+                                <td><span class="badge bg-brand-soft" th:text="${c.category.displayName}">Category</span></td>
+                                <td><span th:class="'badge bg-' + ${c.status.badgeClass} + ' rounded-pill'" th:text="${c.status.displayName}">Pending</span></td>
+                                <td class="text-end">
+                                    <button type="button" class="btn btn-sm btn-brand"
+                                            th:data-id="${c.id}"
+                                            th:data-title="${c.title}"
+                                            th:data-desc="${c.description}"
+                                            th:data-status="${c.status}"
+                                            th:data-response="${c.adminResponse}"
+                                            th:data-image="${c.imagePath}"
+                                            th:data-student="${c.user.fullName} + ' (' + ${c.user.rollNumber} + ')'"
+                                            onclick="openComplaintModal(this)">
+                                        Review &amp; Update
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state m-3" th:if="${complaintPage.isEmpty()}">
+                    <i class="bi bi-chat-square-check"></i>
+                    <h6 class="fw-bold mt-2">No Complaints Found</h6>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<!-- Review Complaint Modal -->
+<div class="modal fade" id="complaintModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <form id="complaintUpdateForm" method="post" data-loading="true">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="compModalTitle">Complaint Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="small text-muted mb-2" id="compModalStudent"></div>
+                    <p class="p-3 rounded-3 bg-light small mb-3" id="compModalDesc"></p>
+                    <div id="compModalImageWrap" class="mb-3 d-none">
+                        <label class="form-label small fw-semibold">Attached Photo</label>
+                        <div><img id="compModalImg" src="" alt="Evidence" class="img-fluid rounded-3 border" style="max-height:220px;"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small">Update Status</label>
+                        <select name="status" id="compModalStatus" class="form-select" required>
+                            <option th:each="s : ${statuses}" th:value="${s}" th:text="${s.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label fw-semibold small">Admin Response</label>
+                        <textarea name="adminResponse" id="compModalResponse" rows="3" class="form-control" placeholder="Write action taken or response to student..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-brand">Save Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script>
+    function openComplaintModal(btn) {
+        const id = btn.dataset.id;
+        document.getElementById('complaintUpdateForm').action = '/admin/complaints/' + id + '/update';
+        document.getElementById('compModalTitle').textContent = 'Ticket #' + id + ': ' + btn.dataset.title;
+        document.getElementById('compModalStudent').textContent = 'Submitted by: ' + btn.dataset.student;
+        document.getElementById('compModalDesc').textContent = btn.dataset.desc;
+        document.getElementById('compModalStatus').value = btn.dataset.status;
+        document.getElementById('compModalResponse').value = btn.dataset.response || '';
+        const imgWrap = document.getElementById('compModalImageWrap');
+        const imgEl = document.getElementById('compModalImg');
+        if (btn.dataset.image) {
+            imgEl.src = btn.dataset.image;
+            imgWrap.classList.remove('d-none');
+        } else {
+            imgWrap.classList.add('d-none');
+        }
+        new bootstrap.Modal(document.getElementById('complaintModal')).show();
+    }
+</script>
+</body>
+</html>

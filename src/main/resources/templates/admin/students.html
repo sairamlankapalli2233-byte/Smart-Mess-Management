@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Management')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: adminSidebar('students')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Student Management')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <div class="sm-card p-4 mb-4">
+                <form method="get" class="row g-3 align-items-end">
+                    <div class="col-md-5">
+                        <label class="form-label small fw-semibold">Search Student</label>
+                        <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Name, roll number, or email...">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold">Department</label>
+                        <select name="department" class="form-select">
+                            <option value="">All Departments</option>
+                            <option th:each="d : ${departments}" th:value="${d}" th:text="${d}" th:selected="${d == selectedDepartment}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-brand flex-fill"><i class="bi bi-search me-1"></i> Search</button>
+                        <a th:href="@{/admin/students}" class="btn btn-light border">Reset</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="sm-card overflow-hidden">
+                <div class="table-responsive" th:if="${!studentPage.isEmpty()}">
+                    <table class="table sm-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Roll No</th>
+                                <th>Department &amp; Year</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="s : ${studentPage.content}">
+                                <td>
+                                    <div class="fw-bold" th:text="${s.fullName}">Name</div>
+                                    <small class="text-muted" th:text="${s.email}">email</small>
+                                </td>
+                                <td><span class="badge bg-light text-dark border" th:text="${s.rollNumber}">CS001</span></td>
+                                <td>
+                                    <div class="small fw-medium" th:text="${s.department}">CSE</div>
+                                    <small class="text-muted" th:text="${s.year}">3rd Year</small>
+                                </td>
+                                <td class="small" th:text="${s.phone}">9999999999</td>
+                                <td>
+                                    <span th:if="${s.enabled}" class="badge bg-success rounded-pill px-3">Active</span>
+                                    <span th:if="${!s.enabled}" class="badge bg-secondary rounded-pill px-3">Disabled</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <form th:action="@{/admin/students/toggle/{id}(id=${s.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-brand me-1"
+                                                th:text="${s.enabled ? 'Disable' : 'Enable'}">Toggle</button>
+                                    </form>
+                                    <form th:action="@{/admin/students/delete/{id}(id=${s.id})}" method="post" class="d-inline"
+                                          data-confirm="Remove this student account? Students with existing feedback/complaints should be disabled instead.">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state m-3" th:if="${studentPage.isEmpty()}">
+                    <i class="bi bi-people"></i>
+                    <h6 class="fw-bold mt-2">No Students Found</h6>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

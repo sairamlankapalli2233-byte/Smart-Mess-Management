@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Rate Food & Feedback')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: studentSidebar('feedback')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Food Rating & Feedback')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="sm-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0"><i class="bi bi-star-fill text-warning me-2"></i>Rate a Meal</h5>
+                            <span class="badge bg-brand-soft rounded-pill px-3 py-2" id="overallRatingPreview">5.0 / 5.0</span>
+                        </div>
+                        <form th:action="@{/student/feedback}" th:object="${feedbackForm}" method="post" class="needs-validation" novalidate data-loading="true">
+                            <div class="row g-3 mb-3">
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold small">Date</label>
+                                    <input type="date" th:field="*{feedbackDate}" class="form-control" required>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label fw-semibold small">Meal Type</label>
+                                    <select th:field="*{mealType}" class="form-select" required>
+                                        <option th:each="mt : ${mealTypes}" th:value="${mt}" th:text="${mt.displayName}"></option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- 4 Rating Categories -->
+                            <div class="p-3 rounded-3 bg-light mb-3 d-flex flex-column gap-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-semibold small">Taste</span>
+                                    <input type="hidden" th:field="*{tasteRating}" id="tasteRating">
+                                    <div class="star-rating-group" data-star-widget data-target-input="tasteRating">
+                                        <button type="button" class="star-btn" data-value="1"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="2"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="3"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="4"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="5"><i class="bi bi-star-fill"></i></button>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-semibold small">Food Quality</span>
+                                    <input type="hidden" th:field="*{qualityRating}" id="qualityRating">
+                                    <div class="star-rating-group" data-star-widget data-target-input="qualityRating">
+                                        <button type="button" class="star-btn" data-value="1"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="2"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="3"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="4"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="5"><i class="bi bi-star-fill"></i></button>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-semibold small">Quantity</span>
+                                    <input type="hidden" th:field="*{quantityRating}" id="quantityRating">
+                                    <div class="star-rating-group" data-star-widget data-target-input="quantityRating">
+                                        <button type="button" class="star-btn" data-value="1"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="2"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="3"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="4"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="5"><i class="bi bi-star-fill"></i></button>
+                                    </div>
+                                </div>
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-semibold small">Cleanliness</span>
+                                    <input type="hidden" th:field="*{cleanlinessRating}" id="cleanlinessRating">
+                                    <div class="star-rating-group" data-star-widget data-target-input="cleanlinessRating">
+                                        <button type="button" class="star-btn" data-value="1"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="2"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="3"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="4"><i class="bi bi-star-fill"></i></button>
+                                        <button type="button" class="star-btn" data-value="5"><i class="bi bi-star-fill"></i></button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Overall Rating (1.0 &ndash; 5.0)</label>
+                                <input type="number" step="0.1" min="1" max="5" th:field="*{overallRating}" id="overallRating" class="form-control" required>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold small">Written Feedback</label>
+                                <textarea th:field="*{comments}" rows="3" class="form-control" placeholder="Share what you liked or what can be improved..."></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-brand w-100 py-2" data-loading-text="Submitting...">
+                                <i class="bi bi-send-check me-1"></i> Submit Feedback
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-7">
+                    <div class="sm-card p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-brand me-2"></i>Your Previous Feedback</h5>
+                            <span class="badge bg-brand-soft rounded-pill" th:text="${#lists.size(myFeedbacks)} + ' Reviews'">0 Reviews</span>
+                        </div>
+
+                        <div class="d-flex flex-column gap-3" th:if="${!#lists.isEmpty(myFeedbacks)}">
+                            <div class="p-3 rounded-3 border" th:each="fb : ${myFeedbacks}">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <span class="badge bg-brand me-1" th:text="${fb.mealType.displayName}">Lunch</span>
+                                        <span class="small text-muted" th:text="${fb.feedbackDate}">2026-11-29</span>
+                                    </div>
+                                    <span class="badge bg-warning text-dark fw-bold"><i class="bi bi-star-fill me-1"></i><span th:text="${fb.overallRating}">4.5</span></span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-3 small text-muted mb-2">
+                                    <span>Taste: <strong class="text-dark" th:text="${fb.tasteRating} + '/5'"></strong></span>
+                                    <span>Quality: <strong class="text-dark" th:text="${fb.qualityRating} + '/5'"></strong></span>
+                                    <span>Quantity: <strong class="text-dark" th:text="${fb.quantityRating} + '/5'"></strong></span>
+                                    <span>Cleanliness: <strong class="text-dark" th:text="${fb.cleanlinessRating} + '/5'"></strong></span>
+                                </div>
+                                <p class="small mb-0 text-secondary" th:if="${fb.comments != null and !fb.comments.isBlank()}" th:text="${fb.comments}"></p>
+                            </div>
+                        </div>
+
+                        <div class="empty-state" th:if="${#lists.isEmpty(myFeedbacks)}">
+                            <i class="bi bi-chat-square-text"></i>
+                            <h6 class="fw-bold mt-2">No Feedback Submitted Yet</h6>
+                            <p class="text-muted small mb-0">Rate your first meal using the form on the left.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

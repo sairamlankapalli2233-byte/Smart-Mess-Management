@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports & Analytics')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: adminSidebar('reports')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Reports & Exports')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <!-- Export Buttons Bar -->
+            <div class="sm-card p-4 mb-4 d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <div>
+                    <h4 class="fw-bold mb-1"><i class="bi bi-file-earmark-spreadsheet text-brand me-2"></i>Generate &amp; Export Reports</h4>
+                    <p class="text-muted small mb-0">Download live CSV datasets directly from MySQL or print executive summaries.</p>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a th:href="@{/admin/reports/export(type='attendance')}" class="btn btn-outline-brand btn-sm"><i class="bi bi-download me-1"></i>Attendance CSV</a>
+                    <a th:href="@{/admin/reports/export(type='feedback')}" class="btn btn-outline-brand btn-sm"><i class="bi bi-download me-1"></i>Feedback CSV</a>
+                    <a th:href="@{/admin/reports/export(type='complaints')}" class="btn btn-outline-brand btn-sm"><i class="bi bi-download me-1"></i>Complaints CSV</a>
+                    <a th:href="@{/admin/reports/export(type='waste')}" class="btn btn-outline-brand btn-sm"><i class="bi bi-download me-1"></i>Food Waste CSV</a>
+                    <button type="button" onclick="window.print()" class="btn btn-brand btn-sm"><i class="bi bi-printer me-1"></i>Print Summary</button>
+                </div>
+            </div>
+
+            <!-- Executive Summary Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="sm-card p-3">
+                        <div class="small text-muted">Registered Students</div>
+                        <div class="fs-3 fw-bold text-brand" th:text="${totalStudents}">0</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="sm-card p-3">
+                        <div class="small text-muted">Overall Food Rating</div>
+                        <div class="fs-3 fw-bold text-warning" th:text="${avgRating} + ' ★'">4.6 ★</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="sm-card p-3">
+                        <div class="small text-muted">Complaints Resolved / Total</div>
+                        <div class="fs-3 fw-bold"><span th:text="${resolvedComplaints}">0</span> / <span th:text="${totalComplaints}">0</span></div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="sm-card p-3">
+                        <div class="small text-muted">30-Day Waste / Prepared</div>
+                        <div class="fs-5 fw-bold text-danger"><span th:text="${monthlyWaste}">0</span> kg <small class="text-muted">/ <span th:text="${monthlyPrepared}">0</span> kg</small></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Charts -->
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <div class="sm-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">Weekly Meal Attendance</h6>
+                        <canvas id="repAttendanceChart" height="150"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="sm-card p-4 h-100">
+                        <h6 class="fw-bold mb-3">14-Day Food Waste vs Prepared</h6>
+                        <canvas id="repWasteChart" height="150"></canvas>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    const att = /*[[${weeklyAttendanceChart}]]*/ {labels:[], breakfast:[], lunch:[], dinner:[]};
+    const waste = /*[[${wasteTrendChart}]]*/ {labels:[], wasted:[], prepared:[]};
+
+    new Chart(document.getElementById('repAttendanceChart'), {
+        type: 'bar',
+        data: {
+            labels: att.labels,
+            datasets: [
+                { label: 'Tiffin', data: att.breakfast, backgroundColor: '#f59e0b' },
+                { label: 'Lunch', data: att.lunch, backgroundColor: '#0a224e' },
+                { label: 'Supper', data: att.dinner, backgroundColor: '#1d4ed8' }
+            ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    new Chart(document.getElementById('repWasteChart'), {
+        type: 'line',
+        data: {
+            labels: waste.labels,
+            datasets: [
+                { label: 'Wasted (kg)', data: waste.wasted, borderColor: '#ef4444', tension: 0.3 },
+                { label: 'Prepared (kg)', data: waste.prepared, borderColor: '#0a224e', tension: 0.3 }
+            ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+</script>
+</body>
+</html>

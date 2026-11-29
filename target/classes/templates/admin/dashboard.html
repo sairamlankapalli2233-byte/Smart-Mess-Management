@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: adminSidebar('dashboard')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Admin Dashboard')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <!-- 8 KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="small text-muted fw-semibold">Total Students</div>
+                            <div class="fs-3 fw-bold" th:text="${totalStudents}">0</div>
+                        </div>
+                        <span class="kpi-icon bg-brand-soft"><i class="bi bi-people-fill"></i></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="small text-muted fw-semibold">Today's Breakfast</div>
+                            <div class="fs-3 fw-bold" th:text="${breakfastCount}">0</div>
+                        </div>
+                        <span class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-sunrise-fill"></i></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="small text-muted fw-semibold">Today's Lunch</div>
+                            <div class="fs-3 fw-bold" th:text="${lunchCount}">0</div>
+                        </div>
+                        <span class="kpi-icon bg-brand-soft"><i class="bi bi-sun-fill"></i></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="small text-muted fw-semibold">Today's Dinner</div>
+                            <div class="fs-3 fw-bold" th:text="${dinnerCount}">0</div>
+                        </div>
+                        <span class="kpi-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-moon-stars-fill"></i></span>
+                    </div>
+                </div>
+
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="small text-muted fw-semibold">Total Complaints</div>
+                            <div class="fs-3 fw-bold" th:text="${totalComplaints}">0</div>
+                        </div>
+                        <span class="kpi-icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-chat-square-text-fill"></i></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="small text-muted fw-semibold">Pending Complaints</div>
+                            <div class="fs-3 fw-bold text-danger" th:text="${pendingComplaints}">0</div>
+                        </div>
+                        <span class="kpi-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle-fill"></i></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="small text-muted fw-semibold">Avg Food Rating</div>
+                            <div class="fs-3 fw-bold"><span th:text="${avgRating}">4.6</span> <small class="fs-6 text-warning">★</small></div>
+                        </div>
+                        <span class="kpi-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-star-fill"></i></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="kpi-card">
+                        <div>
+                            <div class="small text-muted fw-semibold">Food Waste Today</div>
+                            <div class="fs-3 fw-bold"><span th:text="${wasteToday}">0</span> <small class="fs-6 text-muted">kg</small></div>
+                        </div>
+                        <span class="kpi-icon bg-success bg-opacity-10 text-success"><i class="bi bi-recycle"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 Charts -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="sm-card p-4 h-100">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-bar-chart-fill text-brand me-2"></i>Weekly Meal Attendance</h6>
+                        <canvas id="weeklyAttendanceChart" height="140"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="sm-card p-4 h-100">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-star-fill text-warning me-2"></i>Average Rating by Meal</h6>
+                        <canvas id="foodRatingChart" height="185"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="sm-card p-4 h-100">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-pie-chart-fill text-danger me-2"></i>Complaints by Category</h6>
+                        <canvas id="complaintCategoryChart" height="185"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="sm-card p-4 h-100">
+                        <h6 class="fw-bold mb-3"><i class="bi bi-graph-down-arrow text-brand me-2"></i>7-Day Food Waste Trend (kg)</h6>
+                        <canvas id="foodWasteChart" height="140"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Complaints & Feedback -->
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="sm-card overflow-hidden h-100">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                            <h6 class="fw-bold mb-0">Recent Complaints</h6>
+                            <a th:href="@{/admin/complaints}" class="small fw-semibold text-brand text-decoration-none">Manage All &rarr;</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table sm-table mb-0">
+                                <thead>
+                                    <tr><th>Title</th><th>Student</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="c : ${recentComplaints}">
+                                        <td class="fw-medium small" th:text="${c.title}">Title</td>
+                                        <td class="small text-muted" th:text="${c.user.fullName}">Student</td>
+                                        <td><span th:class="'badge bg-' + ${c.status.badgeClass}" th:text="${c.status.displayName}">Pending</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="sm-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Latest Student Ratings</h6>
+                            <a th:href="@{/admin/feedback}" class="small fw-semibold text-brand text-decoration-none">View All &rarr;</a>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <div class="p-2.5 rounded-3 border bg-light bg-opacity-50" th:each="fb : ${recentFeedbacks}">
+                                <div class="d-flex justify-content-between small fw-bold">
+                                    <span th:text="${fb.user.fullName} + ' · ' + ${fb.mealType.displayName}"></span>
+                                    <span class="text-warning" th:text="${fb.overallRating} + ' ★'"></span>
+                                </div>
+                                <div class="small text-muted text-truncate" th:text="${fb.comments}"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:inline="javascript">
+    const attData = /*[[${weeklyAttendanceChart}]]*/ {labels:[], breakfast:[], lunch:[], dinner:[]};
+    const ratingData = /*[[${ratingByMealChart}]]*/ {};
+    const compData = /*[[${complaintCategoryChart}]]*/ {};
+    const wasteData = /*[[${wasteTrendChart}]]*/ {labels:[], wasted:[], prepared:[]};
+
+    new Chart(document.getElementById('weeklyAttendanceChart'), {
+        type: 'bar',
+        data: {
+            labels: attData.labels,
+            datasets: [
+                { label: 'Tiffin', data: attData.breakfast, backgroundColor: '#f59e0b', borderRadius: 6 },
+                { label: 'Lunch', data: attData.lunch, backgroundColor: '#0a224e', borderRadius: 6 },
+                { label: 'Supper', data: attData.dinner, backgroundColor: '#1d4ed8', borderRadius: 6 }
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+
+    new Chart(document.getElementById('foodRatingChart'), {
+        type: 'bar',
+        data: {
+            labels: Object.keys(ratingData),
+            datasets: [{ label: 'Avg Stars', data: Object.values(ratingData), backgroundColor: ['#f59e0b','#0a224e','#1d4ed8'], borderRadius: 8 }]
+        },
+        options: { responsive: true, scales: { y: { min: 0, max: 5 } }, plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('complaintCategoryChart'), {
+        type: 'doughnut',
+        data: {
+            labels: Object.keys(compData),
+            datasets: [{ data: Object.values(compData), backgroundColor: ['#0a224e','#f59e0b','#1d4ed8','#ef4444','#0ea5e9','#8b5cf6','#64748b'] }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    new Chart(document.getElementById('foodWasteChart'), {
+        type: 'line',
+        data: {
+            labels: wasteData.labels,
+            datasets: [
+                { label: 'Wasted (kg)', data: wasteData.wasted, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.12)', fill: true, tension: 0.35 },
+                { label: 'Prepared (kg)', data: wasteData.prepared, borderColor: '#0a224e', backgroundColor: 'rgba(10,34,78,0.08)', fill: true, tension: 0.35 }
+            ]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+    });
+</script>
+</body>
+</html>

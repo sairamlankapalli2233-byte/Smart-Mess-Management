@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<div th:fragment="mealCard(mealType, menu, fallbackTiming)" class="sm-card sm-card-hover h-100 d-flex flex-column overflow-hidden">
+    <div class="food-card-img-wrap">
+        <img th:src="${menu != null ? menu.imageUrl : mealType.defaultImageUrl}"
+             th:alt="${mealType.displayName}">
+        <span class="meal-badge-overlay">
+            <i th:class="'bi ' + ${mealType.iconClass} + ' me-1'"></i>
+            <span th:text="${mealType.displayName}">Meal</span>
+        </span>
+        <span th:if="${menu != null and menu.specialMenu}" class="special-badge-overlay">
+            <i class="bi bi-stars me-1"></i>
+            <span th:text="${menu.specialNote != null and !menu.specialNote.isBlank() ? menu.specialNote : 'Special'}">Special</span>
+        </span>
+    </div>
+    <div class="p-3 d-flex flex-column flex-grow-1">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="badge bg-brand-soft rounded-pill px-2 py-1 small">
+                <i class="bi bi-clock me-1"></i>
+                <span th:text="${menu != null ? menu.timing : fallbackTiming}">Timing</span>
+            </span>
+        </div>
+        <div th:if="${menu != null}">
+            <h6 class="fw-bold mb-1" th:text="${menu.foodItems}">Food Items</h6>
+            <p class="text-muted small mb-0" th:if="${menu.description != null}" th:text="${menu.description}">Description</p>
+        </div>
+        <div th:if="${menu == null}" class="text-muted small my-auto py-2">
+            <i class="bi bi-info-circle me-1"></i> Menu has not been published for this slot yet.
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

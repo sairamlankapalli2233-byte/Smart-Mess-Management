@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<div th:fragment="content">
+    <div class="sm-card p-4 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-5">
+                <span class="badge bg-brand-soft rounded-pill px-2 py-1 mb-1">A.U. Engineering Hostels &bull; W.E.F. 10.09.2025</span>
+                <h4 class="fw-bold mb-1"><i class="bi bi-egg-fried text-brand me-2"></i>Daily Meal Schedule</h4>
+                <p class="text-muted small mb-0" th:text="'Showing menu for ' + ${#temporals.format(selectedDate, 'EEEE, dd MMMM yyyy')}"></p>
+            </div>
+            <div class="col-lg-7">
+                <form th:action="@{/menu/today}" method="get" class="row g-2 justify-content-lg-end">
+                    <div class="col-sm-4">
+                        <input type="date" name="date" th:value="${selectedDate}" class="form-control">
+                    </div>
+                    <div class="col-sm-4">
+                        <select name="mealType" class="form-select">
+                            <option value="">All Meals</option>
+                            <option th:each="mt : ${mealTypes}" th:value="${mt}" th:text="${mt.displayName}" th:selected="${mt == selectedMealType}"></option>
+                        </select>
+                    </div>
+                    <div class="col-sm-auto d-flex gap-2">
+                        <button type="submit" class="btn btn-brand"><i class="bi bi-funnel me-1"></i> Filter</button>
+                        <a th:href="@{/menu/weekly}" class="btn btn-outline-brand"><i class="bi bi-calendar-week me-1"></i> Weekly</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4" th:if="${!#lists.isEmpty(menus)}">
+        <div class="col-md-4" th:each="m : ${menus}">
+            <div th:replace="~{fragments/cards :: mealCard(${m.mealType}, ${m}, ${timings.get(m.mealType)})}"></div>
+        </div>
+    </div>
+
+    <div class="empty-state" th:if="${#lists.isEmpty(menus)}">
+        <i class="bi bi-calendar-x"></i>
+        <h5 class="fw-bold mt-3">No Menu Found for Selected Date</h5>
+        <p class="text-muted small mb-3">Try selecting another date or check the weekly menu schedule.</p>
+        <a th:href="@{/menu/today}" class="btn btn-brand btn-sm">Reset to Today</a>
+    </div>
+</div>
+</body>
+</html>

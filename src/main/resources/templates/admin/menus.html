@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Menu Management')}"></head>
+<body>
+<div class="app-shell">
+    <div th:replace="~{fragments/sidebar :: adminSidebar('menus')}"></div>
+    <div class="app-main">
+        <header th:replace="~{fragments/navbar :: appTopbar('Menu Management')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/alerts :: toastAlerts}"></div>
+
+            <!-- Filter & Add Bar -->
+            <div class="sm-card p-4 mb-4">
+                <div class="row g-3 align-items-end">
+                    <div class="col-lg-8">
+                        <form method="get" class="row g-2">
+                            <div class="col-md-4">
+                                <input type="text" name="keyword" th:value="${keyword}" class="form-control" placeholder="Search food items...">
+                            </div>
+                            <div class="col-md-3">
+                                <select name="mealType" class="form-select">
+                                    <option value="">All Meals</option>
+                                    <option th:each="mt : ${mealTypes}" th:value="${mt}" th:text="${mt.displayName}" th:selected="${mt == selectedMealType}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <input type="date" name="menuDate" th:value="${selectedDate}" class="form-control">
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-outline-brand w-100"><i class="bi bi-search"></i> Filter</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-lg-4 text-lg-end">
+                        <button type="button" class="btn btn-brand" data-bs-toggle="modal" data-bs-target="#menuModal" onclick="openAddMenuModal()">
+                            <i class="bi bi-plus-lg me-1"></i> Add Menu Item
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Menus Table -->
+            <div class="sm-card overflow-hidden">
+                <div class="table-responsive" th:if="${!menuPage.isEmpty()}">
+                    <table class="table sm-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Meal</th>
+                                <th>Food Items</th>
+                                <th>Timing</th>
+                                <th>Special</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="m : ${menuPage.content}">
+                                <td class="fw-semibold text-nowrap" th:text="${m.menuDate}">2026-11-29</td>
+                                <td>
+                                    <span class="badge bg-brand-soft rounded-pill px-3" th:text="${m.mealType.displayName}">Lunch</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img th:src="@{${m.imageUrl}}" alt="Meal" class="rounded-2 object-fit-cover" style="width:44px;height:44px;">
+                                        <div>
+                                            <div class="fw-medium small" th:text="${m.foodItems}">Items</div>
+                                            <small class="text-muted" th:text="${m.description}"></small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="small text-nowrap" th:text="${m.timing}">12:15 PM</td>
+                                <td>
+                                    <span th:if="${m.specialMenu}" class="badge bg-warning text-dark">
+                                        <i class="bi bi-stars me-1"></i><span th:text="${m.specialNote ?: 'Special'}"></span>
+                                    </span>
+                                    <span th:if="${!m.specialMenu}" class="text-muted small">Regular</span>
+                                </td>
+                                <td class="text-end text-nowrap">
+                                    <button type="button" class="btn btn-sm btn-light border me-1"
+                                            th:data-id="${m.id}"
+                                            th:data-date="${m.menuDate}"
+                                            th:data-meal="${m.mealType}"
+                                            th:data-items="${m.foodItems}"
+                                            th:data-desc="${m.description}"
+                                            th:data-timing="${m.timing}"
+                                            th:data-img="${m.imageUrl}"
+                                            th:data-special="${m.specialMenu}"
+                                            th:data-note="${m.specialNote}"
+                                            onclick="openEditMenuModal(this)">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <form th:action="@{/admin/menus/delete/{id}(id=${m.id})}" method="post" class="d-inline"
+                                          data-confirm="Delete this menu item permanently?" data-confirm-title="Delete Menu">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="empty-state m-3" th:if="${menuPage.isEmpty()}">
+                    <i class="bi bi-journal-x"></i>
+                    <h6 class="fw-bold mt-2">No Menus Match Your Filter</h6>
+                </div>
+
+                <!-- Pagination -->
+                <div class="p-3 border-top d-flex justify-content-between align-items-center" th:if="${menuPage.totalPages > 1}">
+                    <small class="text-muted" th:text="'Page ' + (${menuPage.number} + 1) + ' of ' + ${menuPage.totalPages}"></small>
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item" th:classappend="${menuPage.first} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/menus(page=${menuPage.number - 1}, keyword=${keyword}, mealType=${selectedMealType}, menuDate=${selectedDate})}">Prev</a>
+                        </li>
+                        <li class="page-item" th:classappend="${menuPage.last} ? 'disabled'">
+                            <a class="page-link" th:href="@{/admin/menus(page=${menuPage.number + 1}, keyword=${keyword}, mealType=${selectedMealType}, menuDate=${selectedDate})}">Next</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </div>
+</div>
+
+<!-- Add/Edit Menu Modal -->
+<div class="modal fade" id="menuModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <form th:action="@{/admin/menus/save}" th:object="${menuForm}" method="post" enctype="multipart/form-data" class="needs-validation" novalidate data-loading="true">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="menuModalTitle">Add Daily Menu</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" th:field="*{id}" id="menuId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Date</label>
+                            <input type="date" th:field="*{menuDate}" id="menuDate" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Meal Category</label>
+                            <select th:field="*{mealType}" id="menuMealType" class="form-select" required>
+                                <option th:each="mt : ${mealTypes}" th:value="${mt}" th:text="${mt.displayName}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Meal Timing</label>
+                            <input type="text" th:field="*{timing}" id="menuTiming" class="form-control" placeholder="e.g. 12:15 PM - 02:15 PM" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Upload Meal Image (Optional)</label>
+                            <input type="file" name="imageFile" accept="image/*" class="form-control">
+                            <input type="hidden" th:field="*{imageUrl}" id="menuImageUrl">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Food Items</label>
+                            <textarea th:field="*{foodItems}" id="menuFoodItems" rows="2" class="form-control" placeholder="e.g. Jeera Rice, Dal Tadka, Paneer Butter Masala, Phulka" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Description</label>
+                            <textarea th:field="*{description}" id="menuDescription" rows="2" class="form-control" placeholder="Brief nutritional or serving notes"></textarea>
+                        </div>
+                        <div class="col-md-6 d-flex align-items-center pt-2">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" th:field="*{specialMenu}" id="menuSpecial">
+                                <label class="form-check-label fw-semibold small" for="menuSpecial">Mark as Special Menu</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Special Badge Note</label>
+                            <input type="text" th:field="*{specialNote}" id="menuSpecialNote" class="form-control" placeholder="e.g. Festival Feast">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-brand">Save Menu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script>
+    function openAddMenuModal() {
+        document.getElementById('menuModalTitle').textContent = 'Add Daily Menu';
+        document.getElementById('menuId').value = '';
+        document.getElementById('menuFoodItems').value = '';
+        document.getElementById('menuDescription').value = '';
+        document.getElementById('menuSpecial').checked = false;
+        document.getElementById('menuSpecialNote').value = '';
+        document.getElementById('menuImageUrl').value = '';
+    }
+    function openEditMenuModal(btn) {
+        document.getElementById('menuModalTitle').textContent = 'Edit Menu Item';
+        document.getElementById('menuId').value = btn.dataset.id;
+        document.getElementById('menuDate').value = btn.dataset.date;
+        document.getElementById('menuMealType').value = btn.dataset.meal;
+        document.getElementById('menuFoodItems').value = btn.dataset.items || '';
+        document.getElementById('menuDescription').value = btn.dataset.desc || '';
+        document.getElementById('menuTiming').value = btn.dataset.timing || '';
+        document.getElementById('menuImageUrl').value = btn.dataset.img || '';
+        document.getElementById('menuSpecial').checked = btn.dataset.special === 'true';
+        document.getElementById('menuSpecialNote').value = btn.dataset.note || '';
+        new bootstrap.Modal(document.getElementById('menuModal')).show();
+    }
+</script>
+</body>
+</html>
